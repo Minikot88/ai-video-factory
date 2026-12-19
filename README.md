@@ -1,129 +1,179 @@
-# AI Video Factory
+<h1 align="center">🎬 AI Video Factory</h1>
 
-**Universal AI Video Studio v2.0.1** รองรับการเรียก Blender, Remotion และ Manim
-รายฉากผ่าน Harness และ Scene Cache พร้อม Provider Diagnostics และ Thai MFA แบบ local
+<p align="center"><strong>จากโจทย์ภาษาไทยสู่ไฟล์วิดีโอพร้อมซับ เครดิต และรายงานตรวจคุณภาพ</strong></p>
 
-- `docs/UNIVERSAL-STUDIO-TH.md` คู่มือใช้งานและตัวอย่างข้อมูลแผน
-- `docs/EXTERNAL-RENDERERS-TH.md` วิธีเชื่อม renderer ที่ติดตั้งอยู่กับโปรเจกต์
-- `docs/AI-PROVIDERS-TH.md` การตั้งค่า ComfyUI, Gemini และ Thai MFA
-- `docs/V2.0.1-ACCEPTANCE.md` หลักฐานและขอบเขตทดสอบ
+<p align="center">v2.0.1 · Codex Skill · Node.js 22+ · <a href="LICENSE">MIT</a></p>
 
-ระบบสร้างวิดีโอภาษาไทยผ่าน Codex และ Node.js รองรับภาพ 2D, motion graphics และ Three.js สำหรับ 2.5D/3D
-Codex ค้นคว้าและเขียนแผนฉาก ส่วนโปรแกรมสร้างเสียง ภาพเคลื่อนไหว เพลง ซับ และ MP4 ในเครื่อง
-Edge TTS เป็นบริการออนไลน์ฟรีที่ส่งข้อความบทพากย์ไปยัง Microsoft
-ควรตรวจสิทธิ์และเงื่อนไขบริการก่อนใช้งานเชิงพาณิชย์
+<p align="center">
+  <a href="#quick-start">เริ่มใช้งาน</a> ·
+  <a href="#workflow">ขั้นตอนทำวิดีโอ</a> ·
+  <a href="#providers">ตั้งค่า AI และเสียง</a> ·
+  <a href="#results">ไฟล์ผลลัพธ์</a> ·
+  <a href="#guides">คู่มือเพิ่มเติม</a>
+</p>
 
-## ติดตั้ง
+Codex ช่วยค้นคว้า เขียนบท และวางแผนฉาก ส่วน AI Video Factory จัดคิวผลิตตามแผน ตั้งแต่เสียงพากย์และภาพเคลื่อนไหวไปจนถึง MP4 งานแบ่งเป็นรายฉาก จึงแก้บทหรือเปลี่ยนภาพเฉพาะฉากแล้วนำผลเดิมของฉากอื่นกลับมาใช้ได้
 
-ต้องมี Node.js 22 ขึ้นไป รัน `npm ci --ignore-scripts` ในโฟลเดอร์นี้
-Windows x64 ใช้ FFmpeg ที่มากับ dependency ได้ ใช้ `VIDEO_FACTORY_FFMPEG`
-เพื่อระบุ FFmpeg รุ่นที่ดูแลอยู่ หรือใช้ FFmpeg ใน PATH หากแพ็กเกจไม่มี binary
-ติดตั้งฟอนต์ไทย เช่น Tahoma หรือ Noto Sans Thai และใช้ Chrome/Chromium ที่มี WebGL 2
-สำหรับ Three.js กำหนด `VIDEO_FACTORY_CHROMIUM` ได้ถ้า browser อยู่คนละตำแหน่ง
-วิธีติดตั้งบน Apple Silicon มีรายละเอียดใน docs/TECHNICAL.md
+| งานที่ต้องการ | เครื่องมือในโปรเจกต์ |
+| --- | --- |
+| สารคดี คลิปสอน และวิดีโออธิบาย | ฉาก 2D, Motion Graphics, Infographic, Whiteboard และแหล่งอ้างอิงรายฉาก |
+| คลิปสินค้า | แพนหรือซูมจากภาพต้นฉบับที่ได้รับสิทธิ์ พร้อมบันทึกเครดิตภาพ |
+| การ์ตูน ฉาก 2.5D/3D และซีรีส์ | Three.js, โมเดล GLB/glTF, Pixel Art และข้อมูลความต่อเนื่องข้ามตอน |
+| ฉากจากเครื่องมือทำแอนิเมชัน | เรียก Blender, Remotion หรือ Manim รายฉากจากไฟล์ต้นฉบับที่เตรียมไว้ |
+| งานที่ต้องสร้างภาพหรือคลิปด้วย AI | ComfyUI ในเครื่อง หรือ Gemini ตามการตั้งค่าและสิทธิ์ที่ผู้ใช้กำหนด |
 
-เมื่อแตก ZIP ให้เปิด terminal ในโฟลเดอร์ ai-video-factory ที่แตกจากไฟล์
-จากนั้นใช้คำสั่งเดียวกันบน Windows, macOS และ Linux
+<a name="quick-start"></a>
 
-```text
+## 🚀 เริ่มใช้งาน
+
+ติดตั้ง **Node.js 22 ขึ้นไปพร้อม npm** และเปิด Terminal ที่โฟลเดอร์ซึ่งมี `SKILL.md` กับ `package.json`
+
+### ติดตั้ง Skill จาก ZIP
+
+แตกไฟล์ `ai-video-factory.zip` แล้วเลือกคำสั่งตามเครื่องของคุณ
+
+```sh
+# ติดตั้งครั้งแรก
 node scripts/install.mjs install --test-no-media
+
+# อัปเกรดเมื่อมี Skill รุ่นเดิม
 node scripts/install.mjs upgrade --test-no-media
-node scripts/uninstall.mjs
 ```
 
-เลือกคำสั่งตามสถานะการติดตั้ง ตัวติดตั้งตรวจ SHA-256 ก่อนนำไฟล์เข้า
-`~/.agents/skills/ai-video-factory`. การอัปเกรดสำรองรุ่นก่อนและย้าย
-`projects/` ที่อยู่ในสกิลไปต่อ ส่วนการถอนติดตั้งย้ายโฟลเดอร์ทั้งชุดไปยัง
-ตำแหน่งสำรองที่รายงานใน terminal. ใช้ `--skills-dir=PATH` เพื่อทดสอบในโฟลเดอร์แยก
+ตัวติดตั้งตรวจ `SHA256SUMS` ก่อนคัดลอก Skill ไปที่ `~/.agents/skills/ai-video-factory` การอัปเกรดเก็บสำเนารุ่นเดิมและย้าย `projects/` เดิมไปใช้ต่อ ตัวเลือก `--test-no-media` ตรวจการติดตั้งโดยไม่สร้างภาพ เสียง หรือวิดีโอ
 
-## สร้างวิดีโอ
+### ใช้ CLI จากซอร์สโค้ด
 
-เรียก Skill ai-video-factory ใน Codex พร้อมหัวข้อ ระบบใช้การค้นเว็บของ Codex
-เพื่อเขียนแผนก่อนส่งเข้า renderer ตัวอย่างแผน
+```sh
+npm ci --ignore-scripts
+node core/cli.mjs capabilities
+node core/cli.mjs route "ทำคลิปสอนวิทยาศาสตร์แบบ Motion Graphics สำหรับ YouTube Shorts"
+```
+
+- การเรนเดอร์จริงใช้ FFmpeg รุ่นที่ dependency จัดให้หรือ FFmpeg ใน `PATH` ใช้ `VIDEO_FACTORY_FFMPEG` เพื่อระบุไฟล์ที่ต้องการ
+- ฉาก Three.js ต้องมี Chrome หรือ Chromium ที่รองรับ WebGL 2 ตั้ง `VIDEO_FACTORY_CHROMIUM` เมื่อ browser อยู่ในตำแหน่งเฉพาะ
+- ติดตั้งฟอนต์ไทย เช่น Noto Sans Thai หรือ Tahoma ให้ตรงกับงาน ดูการตั้งค่า Apple Silicon ใน [เอกสารทางเทคนิค](docs/TECHNICAL.md)
+
+<a name="workflow"></a>
+
+## 🎞️ ขั้นตอนทำวิดีโอ
+
+### 1. เขียนโจทย์ใน Codex หรือเตรียมแผนเอง
+
+ใน Codex ระบุเป้าหมาย ผู้ชม ความยาว สัดส่วน สไตล์ และไฟล์อ้างอิงที่มีสิทธิ์ใช้งาน เช่น
+
+> ใช้ `ai-video-factory` วางแผนคลิปภาษาไทยแนวตั้ง 45 วินาที อธิบายการทำงานของกล้องโทรทรรศน์ ใช้ Motion Graphics และแนบแหล่งอ้างอิงสำหรับข้อเท็จจริงแต่ละฉาก ขออนุมัติแผนก่อนเรนเดอร์
+
+ถ้าต้องการเริ่มจาก CLI บันทึกตัวอย่างเรื่องแต่งเป็น `plan.json` แบบ UTF-8 แล้วปรับ `topic`, `text` และ `visualIntent` ตามงาน สำหรับเรื่องข้อเท็จจริง ให้ใส่แหล่งที่อ่านแล้วใน `sources` และอ้างถึงด้วย `sourceIndices` ที่เริ่มนับจากศูนย์
+
+<details>
+<summary><strong>ดูตัวอย่าง plan.json</strong></summary>
 
 ```json
 {
-  "topic": "หัวข้อ",
-  "style": "auto",
-  "sources": [{"url":"https://example.org","accessed":"2026-12-17","claim":"ข้อเท็จจริงที่ตรวจสอบแล้ว"}],
-  "scenes": [{"label":"บทนำ","text":"บทพากย์ภาษาไทย","visual":"gate","motif":"gate","seconds":10,"visualIntent":"ภาพประกอบประโยคเปิดเรื่อง"}]
+  "topic": "เรื่องแต่งเกี่ยวกับจรวดสำรวจดาว",
+  "style": "motion-graphics",
+  "studio": { "editorial": "fiction" },
+  "sources": [],
+  "scenes": [
+    {
+      "label": "ออกเดินทาง",
+      "text": "คืนนี้จรวดสำรวจลำเล็กจะออกเดินทางไปตามหาดาวสีฟ้า",
+      "visual": "motion",
+      "seconds": 8,
+      "visualIntent": "เปิดฉากด้วยการแนะนำจรวดและปลายทาง",
+      "classification": "fiction"
+    }
+  ]
 }
 ```
 
-แทน URL ตัวอย่างด้วยแหล่งที่เปิดอ่านจริง แล้วใช้คำสั่ง
+</details>
 
-```text
+### 2. นำเข้าและตรวจการตั้งค่า
+
+```sh
 node core/cli.mjs import plan.json
-node core/cli.mjs render PROJECT_DIR --draft
-node core/cli.mjs render PROJECT_DIR
-node core/cli.mjs render PROJECT_DIR --style=3d-cartoon
-node core/cli.mjs edit PROJECT_DIR scene-3 "บทพากย์ใหม่"
-node core/cli.mjs render PROJECT_DIR
-npm test
+node core/cli.mjs render "PROJECT_DIR" --dry-run
 ```
 
-## Harness และวิดีโอสินค้า
+แทน `PROJECT_DIR` ด้วยพาธที่คำสั่ง `import` แสดง คำสั่ง dry run ตรวจการตั้งค่าของฉากและเก็บหลักฐานไว้ที่ `harness/provider-dry-run/checkpoint.json` จึงใช้ตรวจแผนได้ก่อนเรียกใช้เสียงหรือเครื่องมือสร้างสื่อ
 
-รัน `npm run test:no-media` สำหรับ unit, integration แบบ mock และ dry run ที่ไม่มีการ encode fixture
+### 3. เรนเดอร์ฉบับร่างและฉบับส่งออก
 
-```text
-node core/cli.mjs capabilities
-node core/cli.mjs render PROJECT_DIR --jobs=2 --stop-after=scene-1:repair
-node core/cli.mjs resume PROJECT_DIR --jobs=2
-node core/cli.mjs status PROJECT_DIR
-node core/cli.mjs edit-scene PROJECT_DIR scene-2 patch.json
-node core/cli.mjs product "ทำคลิปแนะนำรองเท้าจากภาพนี้" PHOTO.jpg --credit=OWNER --license=LICENSE
+สองคำสั่งนี้สร้างสื่อจริง โดยฉบับร่างอยู่ใน `preview/` สำหรับสไตล์ใหม่ ส่วนฉบับส่งออกอยู่ใน `output/`
+
+```sh
+node core/cli.mjs render "PROJECT_DIR" --draft
+node core/cli.mjs render "PROJECT_DIR"
 ```
 
-คำสั่ง product สร้างแผนสามฉากและคัดลอกภาพเข้า assets/ จากนั้นใช้ render
-กับโฟลเดอร์ที่ CLI รายงาน ภาพสินค้าขยับด้วยการแพนหรือซูมจากมุมเดิม
-ช็อตที่ใช้ภาพต้นแบบเดียวกันอาจดูคล้ายกัน ควรให้รูปมุมอื่นสำหรับงานที่ต้องเห็นรายละเอียดเพิ่มเติม
-ตั้ง `pronunciation` ใน project.json เป็น mapping จากคำเขียนไปเป็นคำอ่านได้
-โดยบทพากย์ที่ส่งไปยัง TTS เปลี่ยนตามพจนานุกรม แต่ซับยังใช้ข้อความต้นฉบับ
+สำหรับคลิปสินค้า ใช้ `node core/cli.mjs product "คลิปแนะนำสินค้า" "PHOTO.jpg" --credit=OWNER --license=LICENSE` เพื่อสร้างแผนจากภาพที่มีสิทธิ์ใช้ แล้วนำพาธที่แสดงไปตรวจหรือเรนเดอร์ด้วยคำสั่งเดียวกัน
 
-ตัวอย่างคำสั่งสำหรับการเรียกสกิลใน Codex
+### แก้ฉากเดียวหรือทำงานต่อ
 
-- ทำสารคดีภาษาไทย 60 วินาทีเรื่องประตูโทริอิที่คุโรคามิ พร้อมแหล่งอ้างอิง
-- ใช้รูปที่แนบทำวิดีโอแนะนำสินค้าแนวตั้ง ให้เห็นสินค้าจากมุมเดิมและเก็บโลโก้เหมือนต้นฉบับ
-- แก้ฉาก 2 ให้แพนช้า แล้วใช้ cache ของฉากอื่น
+```sh
+# แก้บทฉากแรก แล้วเรนเดอร์ใหม่โดยใช้แคชของฉากอื่นที่ยังตรงกับแผน
+node core/cli.mjs edit "PROJECT_DIR" scene-1 "บทพากย์ใหม่"
+node core/cli.mjs render "PROJECT_DIR"
 
-ดูหลักฐานและข้อจำกัดรุ่นนี้ที่ docs/V1.2-ACCEPTANCE.md และ docs/HARNESS.md
+# ใช้เมื่อต้องการหยุดหลังตรวจฉากแรก แล้วทำต่อด้วยตัวเลือกเดิม
+node core/cli.mjs render "PROJECT_DIR" --jobs=2 --stop-after=scene-1:repair
+node core/cli.mjs status "PROJECT_DIR"
+node core/cli.mjs resume "PROJECT_DIR" --jobs=2
+```
 
-แก้ project.json เพื่อเปลี่ยนภาพและระยะเวลาฉากได้โดยตรง เช่น `motif`,
-`characterId`, `expression`, `model` และ `items`
-ไฟล์ output มี MP4, thumbnail, contact sheet, SRT, VTT, เครดิต, publishing.json และ qa.json
-โปรเจกต์เดิมที่ไม่มีค่า style ใช้ renderer legacy โดยยังออกไฟล์ที่ path เดิม
-โปรเจกต์ใหม่เลือกสไตล์จากแผนหรือหัวข้อ และเก็บ draft แยกใน preview/
-ระบบใช้ hash ของฉาก เสียง รุ่น renderer และเนื้อหาโมเดลเพื่อใช้ cache เดิม
-ค่าเริ่มต้น 1080×1920 ที่ 30 FPS ปรับ width และ height เป็นเลขคู่ได้ใน config
-ภาพใช้พื้นที่ออกแบบแนวตั้งและเติมขอบเมื่อสัดส่วนต่างออกไป
+แก้ข้อมูลภาพหรือ renderer ด้วย `edit-scene PROJECT_DIR SCENE_ID PATCH.json` ดูรายละเอียดการกู้คืน จำนวนงานพร้อมกัน และคุณภาพรายฉากใน [คู่มือ Harness](docs/HARNESS.md)
 
-## เสียง
+<a name="providers"></a>
 
-ค่าเริ่มต้นใช้ provider edge และเสียง th-TH-NiwatNeural
-เปลี่ยน voice เป็น th-TH-PremwadeeNeural หรือเสียงอังกฤษที่บริการรองรับได้
-กำหนด provider เป็น file เพื่อใช้ไฟล์เสียงที่มีสิทธิ์ โดยใส่ audioFile ในแต่ละฉาก
-Gemini ใช้ provider gemini และ GEMINI_API_KEY ส่วน ElevenLabs ใช้
-provider elevenlabs, ELEVENLABS_API_KEY และ elevenVoiceId
-ทั้งสองต้องระบุ `--allow-paid` ตอน render หลังเจ้าของอนุมัติค่าใช้จ่าย
-ห้ามบันทึกคีย์ในไฟล์โปรเจกต์
+## 🎙️ ตั้งค่า AI, เสียง และ Renderer
 
-## สไตล์และคุณภาพ
+| ตัวเลือก | ใช้เมื่อ | การตั้งค่าที่ต้องรู้ |
+| --- | --- | --- |
+| Edge TTS | ต้องการเสียงพากย์ไทยจากบริการออนไลน์ | ส่งข้อความบทพากย์ไปยัง Microsoft ค่าเริ่มต้นใช้ `th-TH-NiwatNeural` |
+| ไฟล์เสียงของคุณ | มีเสียงพากย์ที่ได้รับสิทธิ์แล้ว | ตั้ง `config.provider` เป็น `file` และใส่ `audioFile` ในแต่ละฉาก ใช้ `--offline` เมื่อทำงานด้วยไฟล์ในเครื่อง |
+| Thai MFA | ต้องการเวลาเปิด–ปิดปากจากช่วงหน่วยเสียง | ใช้ `mfa-thai-local` กับโมเดลและพจนานุกรมในเครื่อง หรือส่ง timing JSON ที่ผูกกับ SHA-256 ของเสียง หากใช้ waveform ค่า lip sync เป็นการประมาณ |
+| ComfyUI | ต้องการ Image Generation, Text-to-Video หรือ Image-to-Video ในเครื่อง | ตั้ง `AVF_COMFY_WORKFLOWS` และใช้ workflow ที่ตรวจแล้ว `--probe-local` ตรวจ metadata ของ ComfyUI โดยไม่ส่งงานสร้างสื่อ |
+| Gemini media | ต้องการสร้างภาพหรือคลิปผ่าน Cloud API | ตั้ง `GEMINI_API_KEY` ใน environment การสร้างจริงต้องได้รับอนุญาตและใช้ `--allow-paid --allow-cloud-media --paid-calls=N` |
+| Blender, Remotion, Manim | มีไฟล์ฉากที่ทำในโปรแกรมนั้นอยู่แล้ว | ติดตั้ง runtime แยก ตั้ง `scene.renderer` และใช้ `--allow-external-renderers` กับโปรเจกต์ที่เชื่อถือได้ |
 
-มี 2D Cartoon, 2.5D Documentary, 3D Cartoon, Motion Graphics, Infographic,
-Whiteboard และ Cinematic Documentary. ภาพ procedural ที่รวมมาใช้กับภูเขาไฟ
-อ่าว ประตู เถ้าทับถม และผังวัดระดับ สำหรับหัวข้ออื่นให้เลือกภาพแผนผังหรือใช้โมเดลที่มีสิทธิ์
-3D ใช้กล้องมุมต่างกัน แสง เงา อนุภาค และ GLB/glTF แบบ self-contained
-ปากขยับจาก waveform เสียงจริงและรับ timed visemes จากเครื่องมือภายนอกได้
-ซับช่วงย่อยแบ่งเวลาตามความยาวข้อความภายในช่วงเสียงของฉาก
-ตรวจการสะกด เนื้อหาภาพ และจังหวะเสียงก่อนใช้เผยแพร่
-QA ถอดรหัสทั้งไฟล์ นับเฟรม ตรวจ codec, ขนาด, FPS, ภาพดำ, LUFS และ true peak
-การส่งออกจบที่ชุดไฟล์พร้อมตรวจและโพสต์
+```sh
+node core/cli.mjs renderers
+node core/cli.mjs provider-check "PROJECT_DIR"
+node core/cli.mjs provider-check "PROJECT_DIR" --probe-local
+```
 
-## โครงสร้าง
+ดูตัวแปรและตัวอย่างการตั้งค่าใน [คู่มือ AI Provider ภาษาไทย](docs/AI-PROVIDERS-TH.md) และ [คู่มือ Blender, Remotion และ Manim](docs/EXTERNAL-RENDERERS-TH.md)
 
-- `core/pipeline.mjs` ควบคุมงานและ cache
-- `core/illustration.mjs` และ `core/three-stage.mjs` สร้างภาพ
-- `core/lip-sync.mjs`, `core/music.mjs` และ `core/audio-master.mjs` จัดการเสียง
-- `config.json` เป็นค่าตั้งต้นของโปรเจกต์ใหม่
-- `docs/GAP-ANALYSIS.md`, `docs/TECHNICAL.md` และ `docs/ACCEPTANCE.md` เก็บการออกแบบและหลักฐาน
+<a name="results"></a>
+
+## 📦 ไฟล์ผลลัพธ์และการตรวจคุณภาพ
+
+| ไฟล์จากการเรนเดอร์ | ใช้ตรวจอะไร |
+| --- | --- |
+| `output/final.mp4` | วิดีโอพร้อมเสียงพากย์และเสียงประกอบ |
+| `output/subtitles.srt` และ `output/subtitles.vtt` | ข้อความ เวลา และความตรงกับบทพากย์ |
+| `output/contact-sheet.png` และ `output/thumbnail.png` | ภาพรวมทุกฉากและภาพปก |
+| `output/qa-report.json` | ขนาดภาพ เฟรมเรต ช่วงภาพดำ ความดังและ true peak |
+| `output/references.md`, `output/credits.md`, `output/publishing.json` | แหล่งอ้างอิง เครดิต ชื่อวิดีโอ คำอธิบายและแฮชแท็ก |
+| `harness/checkpoint.json` และ `harness/events.ndjson` | สถานะงาน จุดที่หยุด และเหตุการณ์รายขั้นตอน |
+
+ก่อนเผยแพร่ ให้ตรวจความตรงกันของภาพ บทพากย์ ซับ และข้อเท็จจริงประกอบกับรายงานอัตโนมัติ ตรวจเครดิตและสิทธิ์ของสื่อทุกชิ้นด้วย
+
+### สถานะการทดสอบ v2.0.1
+
+ติดตั้งจาก ZIP ผ่านบน Windows และ Linux ใน Docker ระบบละ 31 เทสต์ โดยข้าม 2 เทสต์ที่ต้องสร้างสื่อ macOS ยังไม่มีผลทดสอบบนเครื่องจริง การเรนเดอร์จากสาม adapter ใหม่ การสร้างสื่อผ่าน Provider และการจัดแนวด้วยโมเดล MFA จริงยังรอการยืนยัน ดูหลักฐานใน [Acceptance Report](docs/V2.0.1-ACCEPTANCE.md)
+
+```sh
+npm run test:no-media
+```
+
+<a name="guides"></a>
+
+## 📚 คู่มือเพิ่มเติม
+
+- [Universal Studio ภาษาไทย](docs/UNIVERSAL-STUDIO-TH.md) — สไตล์ ซีรีส์ Pixel Art แหล่งอ้างอิง และวิดีโอต้นแบบ
+- [การออกแบบทางเทคนิค](docs/TECHNICAL.md) — โครงสร้าง pipeline, FFmpeg, Three.js และเสียง
+- [โครงสร้างข้อมูลโปรเจกต์](schemas/project.schema.json) — ฟิลด์ที่กำหนดได้ในแต่ละฉาก
+- [ประวัติรุ่น](CHANGELOG.md) · [สัญญาอนุญาต](LICENSE) · [ซอฟต์แวร์และทรัพยากรจากภายนอก](THIRD_PARTY_NOTICES.md)
