@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "original-series",
+  "title": "Original series",
+  "bible": {
+    "characters": {
+      "guide": {"appearance":"Describe the original design","wardrobe":"Describe approved clothes","personality":"Record narrative traits","voice":"th-TH-PremwadeeNeural"}
+    },
+    "world":{"setting":"Describe the story setting"}
+  },
+  "episodes":[
+    {"id":"pilot","season":1,"episode":1,"logline":"Describe the pilot","cast":["guide"],
+      "reads":["setting"],"writes":{"decision":"Record the resulting story state"},"dependsOn":[]},
+    {"id":"next","season":1,"episode":2,"logline":"Describe what follows","cast":["guide"],
+      "reads":["decision"],"writes":{},"dependsOn":["pilot"]}
+  ]
+}

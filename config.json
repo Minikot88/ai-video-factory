@@ -1,0 +1,12 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "voice": "th-TH-NiwatNeural",
+  "rate": "+0%",
+  "threads": 2,
+  "style": "auto",
+  "software": false,
+  "provider": "edge",
+  "allowPaid": false
+}

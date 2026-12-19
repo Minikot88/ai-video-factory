@@ -1,0 +1,17 @@
+{
+  "topic": "แนะนำสินค้าจากภาพถ่าย",
+  "style": "product-photo",
+  "title": "ชมรายละเอียดจากภาพสินค้า",
+  "sources": [],
+  "scenes": [
+    {
+      "label": "ภาพรวม",
+      "text": "มาดูรูปทรงและรายละเอียดที่เห็นจากภาพนี้กันค่ะ",
+      "visual": "character",
+      "visualIntent": "ใช้ภาพที่ระบุใน photo โดยรักษาสัดส่วนเดิม",
+      "seconds": 5,
+      "shot": "hero",
+      "photo": {"file": "assets/product.jpg", "credit": "REPLACE_WITH_OWNER", "license": "REPLACE_WITH_PERMISSION"}
+    }
+  ]
+}

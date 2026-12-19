@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema", "topic", "config", "sources", "scenes"],
+  "properties": {
+    "schema": {"const": 1},
+    "topic": {"type": "string", "minLength": 1},
+    "studio": {
+      "type": "object",
+      "properties": {
+        "editorial": {"enum":["fiction","factual","mixed"]},
+        "voiceProvider": {"enum":["edge","file","gemini","elevenlabs"]},
+        "speakers": {"type":"object","additionalProperties":{"type":"string","pattern":"^[A-Za-z0-9-]{2,100}$"}},
+        "series": {"type":"object","required":["file","episode","contextSha256"],
+          "properties":{"file":{"type":"string"},"episode":{"type":"string"},
+            "contextSha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}}}
+      }
+    },
+    "pronunciation": {"type":"object","maxProperties":100,"additionalProperties":{"type":"string","maxLength":100}},
+    "config": {
+      "type": "object",
+      "required": ["width", "height", "fps", "provider"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 2, "multipleOf": 2},
+        "height": {"type": "integer", "minimum": 2, "multipleOf": 2},
+        "fps": {"type": "integer", "minimum": 10, "maximum": 60},
+        "style": {"enum": ["auto","legacy","2d-cartoon","2.5d-documentary","3d-cartoon","motion-graphics","infographic","whiteboard","cinematic-documentary","product-photo","pixel-art","claymation","papercraft","paper-cutout","stickman","motion-comic","anime","hand-drawn","watercolor","pencil-sketch","stop-motion","isometric","low-poly","realistic-3d","doodle","kinetic-typography"]},
+        "jobs": {"type":"integer","minimum":1,"maximum":4},
+        "retries": {"type":"integer","minimum":0,"maximum":2},
+        "cacheMiB": {"type":"integer","minimum":32,"maximum":32768},
+        "software": {"type": "boolean"},
+        "provider": {"enum": ["edge", "file", "gemini", "elevenlabs"]}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url", "accessed"],
+        "properties": {"url": {"type": "string"}, "accessed": {"type": "string"}}
+      }
+    },
+    "scenes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "text", "label", "visual"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+          "text": {"type": "string", "minLength": 1},
+          "label": {"type": "string"},
+          "visual": {"enum": ["gate", "volcano", "character", "infographic", "whiteboard", "motion"]},
+          "seconds": {"type": "number", "minimum": 0, "maximum": 120},
+          "motif": {"enum": ["gate","bay","eruption","ash","measure","memory"]},
+          "characterId": {"type": "string"},
+          "expression": {"enum": ["neutral", "warm"]},
+          "presenter": {"type": "boolean"},
+          "visualIntent": {"type": "string"},
+          "speaker": {"type":"string","pattern":"^[a-z][a-z0-9-]{0,63}$"},
+          "camera": {"type":"object","required":["move"],
+            "properties":{"move":{"enum":["static","pan","tilt","orbit","push"]},"amount":{"type":"number","minimum":0,"maximum":1}}},
+          "footage": {"type":"object","required":["file","credit","license"],
+            "properties":{"file":{"type":"string"},"credit":{"type":"string"},"license":{"type":"string"}}},
+          "renderer": {"type":"object","required":["id","file","credit","license"],
+            "properties":{"id":{"enum":["blender","remotion","manim"]},"file":{"type":"string","minLength":1},
+              "entry":{"type":"string","minLength":1,"maxLength":96},"credit":{"type":"string","minLength":1,"maxLength":300},
+              "license":{"type":"string","minLength":1,"maxLength":300},"revision":{"type":"string","maxLength":100},
+              "assets":{"type":"array","uniqueItems":true,"maxItems":100,"items":{"type":"string","minLength":1}}},
+            "if":{"properties":{"id":{"const":"blender"}}},"then":{"not":{"required":["entry"]}},"else":{"required":["entry"]}},
+          "classification": {"enum":["fact","fiction","reconstruction"]},
+          "sourceIndices": {"type":"array","items":{"type":"integer","minimum":0}},
+          "alternativeCaptions": {"type":"object","maxProperties":8,"additionalProperties":{"type":"string","maxLength":180}},
+          "audioCredit": {"type":"object","required":["creator","license"],
+            "properties":{"creator":{"type":"string"},"license":{"type":"string"},"source":{"type":"string"}}},
+          "wordTimings": {"type":"array","minItems":1,"maxItems":1500,
+            "items":{"type":"object","required":["start","end","text"],
+              "properties":{"start":{"type":"number","minimum":0},"end":{"type":"number","minimum":0},"text":{"type":"string","maxLength":80}}}},
+          "studioVisual": {"type":"object","required":["kind"],
+            "properties":{"kind":{"enum":["timeline","map","chart","pitch","equation","shot","lyrics","visualizer","evidence"]},
+              "entries":{"type":"array","maxItems":30,"items":{"type":"object"}}}},
+          "pixel": {"type":"object","required":["palette","tilemap","sprites","actors"],
+            "properties":{"palette":{"type":"array","minItems":1,"maxItems":36,"items":{"type":"string","pattern":"^#[a-fA-F0-9]{6}$"}},
+              "tilemap":{"type":"array","minItems":1,"maxItems":90,"items":{"type":"string"}},
+              "sprites":{"type":"object","maxProperties":30},"actors":{"type":"array","maxItems":20,"items":{"type":"object"}}}},
+          "generation": {
+            "type":"object","required":["provider","mode","prompt"],
+            "properties":{
+              "provider":{"enum":["comfyui","gemini-media"]},
+              "mode":{"enum":["image-generation","image-editing","text-to-video","image-to-video","reference-to-video"]},
+              "prompt":{"type":"string","minLength":1,"maxLength":8000},
+              "workflow":{"type":"string","pattern":"^[-a-zA-Z0-9_]+\\.json$"},
+              "reference":{"type":"object","required":["file","credit","license"],
+                "properties":{"file":{"type":"string"},"credit":{"type":"string"},"license":{"type":"string"}}
+              }
+            },
+            "allOf":[
+              {"if":{"properties":{"provider":{"const":"comfyui"}}},"then":{"required":["workflow"]}},
+              {"if":{"properties":{"mode":{"enum":["image-to-video","image-editing","reference-to-video"]}}},"then":{"required":["reference"]}}
+            ]
+          },
+          "alignment": {
+            "type":"object","required":["provider"],
+            "properties":{"provider":{"enum":["mfa-thai-json","mfa-thai-local"]},"file":{"type":"string"},
+              "transcript":{"type":"string","minLength":1,"maxLength":8000},
+              "tier":{"type":"string","minLength":1,"maxLength":128},"audioSha256":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"}},
+            "if":{"properties":{"provider":{"const":"mfa-thai-local"}}},
+            "then":{"required":["transcript"],"not":{"anyOf":[{"required":["file"]},{"required":["audioSha256"]}]}},
+            "else":{"required":["file","audioSha256"]}
+          },
+          "shot": {"type":"string"},
+          "fallbackAudioFile": {"type":"string"},
+          "photo": {
+            "type":"object","required":["file","credit","license"],
+            "properties":{"file":{"type":"string"},"credit":{"type":"string"},"license":{"type":"string"},"source":{"type":"string"}}
+          },
+          "items": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
+          "model": {
+            "type": "object",
+            "required": ["file","credit","license"],
+            "properties": {
+              "file": {"type": "string"},
+              "credit": {"type": "string"},
+              "license": {"type": "string"},
+              "animation": {"type": "string"},
+              "face": {"type": "object","additionalProperties":{"type":"string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}
